@@ -1,35 +1,61 @@
-import Versions from './components/Versions'
-import electronLogo from './assets/electron.svg'
+// src/renderer/src/App.tsx
+import { useState } from 'react'
+import { ImportScreen } from './screens/ImportScreen'
+import { ConversationPicker } from './screens/ConversationPicker'
+import { AnalysisProgress } from './screens/AnalysisProgress'
+import { DualReportView } from './screens/DualReportView'
+import { ReplyAssistant } from './screens/ReplyAssistant'
+import { SettingsScreen } from './screens/SettingsScreen'
+import type { Conversation, AnalysisResult } from '../../../shared/types'
 
-function App(): React.JSX.Element {
-  const ipcHandle = (): void => window.electron.ipcRenderer.send('ping')
+type Screen = 'import' | 'picker' | 'analyzing' | 'report' | 'reply' | 'settings'
+
+export default function App() {
+  const [screen, setScreen] = useState<Screen>('import')
+  const [conversations, setConversations] = useState<Conversation[]>([])
+  const [selected, setSelected] = useState<Conversation | null>(null)
+  const [analysis, setAnalysis] = useState<AnalysisResult | null>(null)
 
   return (
-    <>
-      <img alt="logo" className="logo" src={electronLogo} />
-      <div className="creator">Powered by electron-vite</div>
-      <div className="text">
-        Build an Electron app with <span className="react">React</span>
-        &nbsp;and <span className="ts">TypeScript</span>
-      </div>
-      <p className="tip">
-        Please try pressing <code>F12</code> to open the devTool
-      </p>
-      <div className="actions">
-        <div className="action">
-          <a href="https://electron-vite.org/" target="_blank" rel="noreferrer">
-            Documentation
-          </a>
-        </div>
-        <div className="action">
-          <a target="_blank" rel="noreferrer" onClick={ipcHandle}>
-            Send IPC
-          </a>
-        </div>
-      </div>
-      <Versions></Versions>
-    </>
+    <div style={{ fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif', height: '100vh', overflow: 'hidden' }}>
+      {screen === 'import' && (
+        <ImportScreen
+          onImported={convs => { setConversations(convs); setScreen('picker') }}
+          onSettings={() => setScreen('settings')}
+        />
+      )}
+      {screen === 'picker' && (
+        <ConversationPicker
+          conversations={conversations}
+          onSelect={conv => { setSelected(conv); setScreen('analyzing') }}
+          onBack={() => setScreen('import')}
+        />
+      )}
+      {screen === 'analyzing' && selected && (
+        <AnalysisProgress
+          conversation={selected}
+          onComplete={result => { setAnalysis(result); setScreen('report') }}
+          onError={err => { alert(err); setScreen('picker') }}
+        />
+      )}
+      {screen === 'report' && analysis && selected && (
+        <DualReportView
+          result={analysis}
+          onReply={() => setScreen('reply')}
+          onReanalyze={() => setScreen('analyzing')}
+          onBack={() => setScreen('picker')}
+        />
+      )}
+      {screen === 'reply' && analysis && selected && (
+        <ReplyAssistant
+          analysis={analysis}
+          recentMessages={selected.messages.slice(-20)}
+          onBack={() => setScreen('report')}
+        />
+      )}
+      {screen === 'settings' && (
+        <SettingsScreen onBack={() => setScreen('import')} />
+      )}
+    </div>
   )
 }
-
-export default App
