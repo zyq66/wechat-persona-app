@@ -18,7 +18,8 @@ export function ImportScreen({ onImported, onSettings }: Props) {
     setLoading(true)
     setError(null)
     try {
-      const conversations = await window.api.parseFile(file.path)
+      const filePath = window.api.getFilePath(file)
+      const conversations = await window.api.parseFile(filePath)
       if (conversations.length === 0) {
         setError('未找到对话，请检查文件格式')
         return

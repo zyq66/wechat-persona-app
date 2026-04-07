@@ -1,5 +1,5 @@
 // src/preload/index.ts
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { Conversation, AnalysisResult, ReplyOption, Message } from '../shared/types'
 
 contextBridge.exposeInMainWorld('api', {
@@ -26,5 +26,7 @@ contextBridge.exposeInMainWorld('api', {
     ipcRenderer.invoke('get-api-key'),
 
   setApiKey: (key: string): Promise<void> =>
-    ipcRenderer.invoke('set-api-key', key)
+    ipcRenderer.invoke('set-api-key', key),
+
+  getFilePath: (file: File): string => webUtils.getPathForFile(file)
 })

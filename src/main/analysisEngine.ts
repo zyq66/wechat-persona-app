@@ -42,6 +42,11 @@ ${messages.join('\n')}
 }`
 }
 
+function stripMarkdown(text: string): string {
+  const match = text.match(/```(?:json)?\s*([\s\S]*?)```/)
+  return match ? match[1].trim() : text.trim()
+}
+
 async function callClaude(client: Anthropic, prompt: string): Promise<string> {
   const response = await client.messages.create({
     model: MODEL,
@@ -50,7 +55,7 @@ async function callClaude(client: Anthropic, prompt: string): Promise<string> {
   })
   const block = response.content[0]
   if (block.type !== 'text') throw new Error('Unexpected response type')
-  return block.text
+  return stripMarkdown(block.text)
 }
 
 export async function analyzeConversation(

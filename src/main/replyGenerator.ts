@@ -47,5 +47,6 @@ export async function generateReplies(
   })
   const block = response.content[0]
   if (block.type !== 'text') throw new Error('Unexpected response type')
-  return JSON.parse(block.text) as ReplyOption[]
+  const text = block.text.replace(/```(?:json)?\s*([\s\S]*?)```/, '$1').trim()
+  return JSON.parse(text) as ReplyOption[]
 }

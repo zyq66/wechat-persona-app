@@ -15,5 +15,6 @@ interface Window {
     ): Promise<ReplyOption[]>
     getApiKey(): Promise<string>
     setApiKey(key: string): Promise<void>
+    getFilePath(file: File): string
   }
 }
