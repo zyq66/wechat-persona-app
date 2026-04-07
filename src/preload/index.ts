@@ -1,22 +1,30 @@
-import { contextBridge } from 'electron'
-import { electronAPI } from '@electron-toolkit/preload'
+// src/preload/index.ts
+import { contextBridge, ipcRenderer } from 'electron'
+import type { Conversation, AnalysisResult, ReplyOption, Message } from '../shared/types'
 
-// Custom APIs for renderer
-const api = {}
+contextBridge.exposeInMainWorld('api', {
+  parseFile: (filePath: string): Promise<Conversation[]> =>
+    ipcRenderer.invoke('parse-file', filePath),
 
-// Use `contextBridge` APIs to expose Electron APIs to
-// renderer only if context isolation is enabled, otherwise
-// just add to the DOM global.
-if (process.contextIsolated) {
-  try {
-    contextBridge.exposeInMainWorld('electron', electronAPI)
-    contextBridge.exposeInMainWorld('api', api)
-  } catch (error) {
-    console.error(error)
-  }
-} else {
-  // @ts-ignore (define in dts)
-  window.electron = electronAPI
-  // @ts-ignore (define in dts)
-  window.api = api
-}
+  hasProfile: (contactName: string): Promise<boolean> =>
+    ipcRenderer.invoke('has-profile', contactName),
+
+  readProfile: (contactName: string): Promise<AnalysisResult | null> =>
+    ipcRenderer.invoke('read-profile', contactName),
+
+  analyzeConversation: (conversation: Conversation): Promise<AnalysisResult> =>
+    ipcRenderer.invoke('analyze-conversation', conversation),
+
+  generateReplies: (
+    recentMessages: Message[],
+    latestMessage: string,
+    analysis: AnalysisResult
+  ): Promise<ReplyOption[]> =>
+    ipcRenderer.invoke('generate-replies', recentMessages, latestMessage, analysis),
+
+  getApiKey: (): Promise<string> =>
+    ipcRenderer.invoke('get-api-key'),
+
+  setApiKey: (key: string): Promise<void> =>
+    ipcRenderer.invoke('set-api-key', key)
+})
