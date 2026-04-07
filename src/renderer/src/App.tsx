@@ -42,7 +42,7 @@ export default function App() {
         <DualReportView
           result={analysis}
           onReply={() => setScreen('reply')}
-          onReanalyze={() => setScreen('analyzing')}
+          onReanalyze={() => { setAnalysis(null); setScreen('analyzing') }}
           onBack={() => setScreen('picker')}
         />
       )}

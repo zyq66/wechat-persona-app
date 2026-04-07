@@ -14,9 +14,13 @@ export function SettingsScreen({ onBack }: Props) {
   }, [])
 
   async function handleSave() {
-    await window.api.setApiKey(apiKey)
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2000)
+    try {
+      await window.api.setApiKey(apiKey)
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2000)
+    } catch {
+      // 保存失败时不显示已保存
+    }
   }
 
   return (

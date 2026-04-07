@@ -114,7 +114,8 @@ export function ReplyAssistant({ analysis, recentMessages, onBack }: Props) {
         {replies.length > 0 && (
           <button
             onClick={handleGenerate}
-            style={{ marginTop: 8, padding: '8px 0', background: 'none', border: '1px solid #e5e7eb', borderRadius: 8, cursor: 'pointer', color: '#6b7280', fontSize: 13 }}
+            disabled={loading}
+            style={{ marginTop: 8, padding: '8px 0', background: 'none', border: '1px solid #e5e7eb', borderRadius: 8, cursor: loading ? 'not-allowed' : 'pointer', color: '#6b7280', fontSize: 13 }}
           >
             换一批
           </button>
